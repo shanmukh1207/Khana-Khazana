@@ -1,0 +1,871 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Khana Khaza – no beef, all vibes ✨</title>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@400;500;600;700;800&family=DM+Sans:ital,wght@0,300;0,400;0,500;0,600;1,400&display=swap" rel="stylesheet"/>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    :root {
+      --flame: #FF5C00;
+      --flame-dark: #D94B00;
+      --veg: #16A34A;
+      --nonveg: #DC2626;
+      --bg: #F7F5F0;
+      --surface: #FFFFFF;
+      --dark: #111110;
+      --mid: #6B6B6A;
+      --border: #E5E5E3;
+      --radius: 16px;
+      --radius-sm: 10px;
+      --card-shadow: 0 2px 12px rgba(0,0,0,0.07), 0 0 0 1px var(--border);
+      --card-hover: 0 8px 32px rgba(0,0,0,0.13);
+    }
+    html { scroll-behavior: smooth; }
+    body { font-family: 'DM Sans', sans-serif; background: var(--bg); color: var(--dark); min-height: 100vh; }
+
+    /* ── NAV ── */
+    nav {
+      position: sticky; top: 0; z-index: 100;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+      padding: 0 2rem; height: 64px;
+      display: flex; align-items: center; gap: 1.5rem;
+    }
+    .nav-logo {
+      font-family: 'Space Grotesk', sans-serif;
+      font-weight: 800; font-size: 1.35rem;
+      color: var(--dark); text-decoration: none;
+      letter-spacing: -0.5px; white-space: nowrap; flex-shrink: 0;
+    }
+    .nav-logo em { color: var(--flame); font-style: normal; }
+    .nav-search-wrap {
+      flex: 1; max-width: 420px;
+      display: flex; align-items: center;
+      background: var(--bg); border: 1.5px solid var(--border);
+      border-radius: 50px; padding: 0 0.9rem; gap: 8px;
+      transition: border-color 0.2s, box-shadow 0.2s;
+      position: relative;
+    }
+    .nav-search-wrap:focus-within { border-color: var(--flame); box-shadow: 0 0 0 3px rgba(255,92,0,0.1); }
+    .nav-search-wrap input {
+      flex: 1; border: none; outline: none; background: none;
+      font-family: 'DM Sans', sans-serif; font-size: 0.88rem;
+      color: var(--dark); padding: 0.6rem 0;
+    }
+    .nav-search-wrap input::placeholder { color: var(--mid); }
+    .nav-search-btn {
+      background: var(--flame); color: #fff; border: none;
+      border-radius: 50px; padding: 0.28rem 0.85rem;
+      font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.75rem;
+      cursor: pointer; white-space: nowrap; transition: background 0.2s; flex-shrink: 0;
+    }
+    .nav-search-btn:hover { background: var(--flame-dark); }
+    .nav-actions { display: flex; align-items: center; gap: 0.65rem; margin-left: auto; flex-shrink: 0; }
+    .no-beef-nav {
+      background: #FEF2F2; color: #DC2626;
+      border: 1.5px solid #FCA5A5; border-radius: 50px;
+      padding: 0.3rem 0.8rem; font-size: 0.72rem; font-weight: 700;
+      white-space: nowrap; letter-spacing: 0.3px;
+    }
+    .nav-random-btn {
+      background: var(--dark); color: #fff; border: none;
+      border-radius: 50px; padding: 0.48rem 1rem;
+      font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.8rem;
+      cursor: pointer; transition: background 0.2s; white-space: nowrap;
+    }
+    .nav-random-btn:hover { background: #333; }
+
+    /* ── SUGGEST DROPDOWN (shared styles) ── */
+    .suggest-drop {
+      position: absolute; top: calc(100% + 10px); left: 0; right: 0;
+      background: var(--surface); border-radius: var(--radius);
+      box-shadow: 0 8px 40px rgba(0,0,0,0.16); border: 1px solid var(--border);
+      overflow: hidden; display: none; z-index: 250; text-align: left;
+    }
+    .suggest-drop.open { display: block; animation: dropIn 0.15s ease; }
+    @keyframes dropIn { from { opacity:0; transform:translateY(-6px) } to { opacity:1; transform:translateY(0) } }
+    .suggest-item {
+      display: flex; align-items: center; gap: 10px;
+      padding: 0.6rem 1rem; cursor: pointer;
+      border-bottom: 1px solid var(--border); transition: background 0.1s;
+    }
+    .suggest-item:last-child { border-bottom: none; }
+    .suggest-item:hover, .suggest-item.hl { background: var(--bg); }
+    .suggest-thumb { width: 40px; height: 40px; border-radius: 8px; object-fit: cover; flex-shrink: 0; }
+    .suggest-name { font-weight: 600; font-size: 0.83rem; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+    .suggest-meta { font-size: 0.71rem; color: var(--mid); margin-top: 1px; }
+    .suggest-msg { padding: 0.9rem; text-align: center; font-size: 0.83rem; color: var(--mid); }
+    .suggest-footer { padding: 0.5rem 1rem; background: var(--bg); font-size: 0.72rem; color: var(--mid); text-align: center; border-top: 1px solid var(--border); }
+
+    /* ── HERO ── */
+    .hero {
+      background: #111110; padding: 4.5rem 2rem 3.5rem;
+      text-align: center; position: relative; overflow: hidden;
+    }
+    .hero-glow {
+      position: absolute; inset: 0; pointer-events: none;
+      background:
+        radial-gradient(ellipse at 15% 60%, rgba(255,92,0,0.14) 0%, transparent 55%),
+        radial-gradient(ellipse at 85% 30%, rgba(124,58,237,0.1) 0%, transparent 55%);
+    }
+    .float-wrap { position: absolute; inset: 0; pointer-events: none; overflow: hidden; }
+    .float-em {
+      position: absolute; animation: floatUp linear infinite; opacity: 0;
+    }
+    @keyframes floatUp {
+      0%   { transform: translateY(110%) rotate(0deg); opacity: 0; }
+      10%  { opacity: 0.55; }
+      90%  { opacity: 0.3; }
+      100% { transform: translateY(-110%) rotate(360deg); opacity: 0; }
+    }
+    .hero-inner { position: relative; z-index: 1; }
+    .hero-pill {
+      display: inline-block; background: rgba(255,92,0,0.15); color: var(--flame);
+      border: 1px solid rgba(255,92,0,0.3); border-radius: 50px;
+      padding: 0.28rem 1rem; font-size: 0.78rem; font-weight: 600;
+      margin-bottom: 1.1rem; letter-spacing: 0.4px;
+    }
+    .hero-title {
+      font-family: 'Space Grotesk', sans-serif;
+      font-size: clamp(2rem, 5.5vw, 3.8rem);
+      font-weight: 800; color: #fff; line-height: 1.1; margin-bottom: 0.5rem;
+    }
+    .hero-title em {
+      font-style: italic;
+      background: linear-gradient(90deg, var(--flame), #FFB347);
+      -webkit-background-clip: text; -webkit-text-fill-color: transparent;
+    }
+    .hero-sub { color: rgba(255,255,255,0.45); font-size: 0.97rem; margin-bottom: 2.2rem; font-style: italic; }
+
+    /* hero search */
+    .hero-search-wrap { max-width: 520px; margin: 0 auto 1.4rem; position: relative; }
+    .hero-search-row {
+      display: flex; background: #fff; border-radius: 50px;
+      box-shadow: 0 4px 40px rgba(0,0,0,0.3); overflow: hidden;
+    }
+    .hero-search-row input {
+      flex: 1; border: none; outline: none;
+      padding: 0.95rem 1.4rem;
+      font-family: 'DM Sans', sans-serif; font-size: 0.97rem; color: var(--dark);
+    }
+    .hero-search-row input::placeholder { color: #AAA; }
+    .hero-search-row button {
+      background: var(--flame); color: #fff; border: none;
+      padding: 0.95rem 1.6rem;
+      font-family: 'DM Sans', sans-serif; font-weight: 700; font-size: 0.88rem;
+      cursor: pointer; transition: background 0.2s; white-space: nowrap;
+    }
+    .hero-search-row button:hover { background: var(--flame-dark); }
+
+    /* mood chips */
+    .mood-row { display: flex; gap: 0.55rem; flex-wrap: wrap; justify-content: center; position: relative; z-index: 1; }
+    .mood-chip {
+      background: rgba(255,255,255,0.07); color: rgba(255,255,255,0.75);
+      border: 1px solid rgba(255,255,255,0.14); border-radius: 50px;
+      padding: 0.42rem 1rem; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; transition: all 0.2s; white-space: nowrap;
+    }
+    .mood-chip:hover { background: rgba(255,92,0,0.2); color: #fff; border-color: rgba(255,92,0,0.45); transform: translateY(-2px); }
+
+    /* ── FILTER BAR ── */
+    .filter-bar {
+      position: sticky; top: 64px; z-index: 90;
+      background: var(--surface); border-bottom: 1px solid var(--border);
+    }
+    .filter-bar-inner {
+      display: flex; align-items: center; gap: 1rem;
+      padding: 0.75rem 2rem; overflow-x: auto; scrollbar-width: none;
+    }
+    .filter-bar-inner::-webkit-scrollbar { display: none; }
+    .diet-tabs {
+      display: flex; gap: 3px;
+      background: var(--bg); border-radius: 50px;
+      padding: 3px; flex-shrink: 0;
+    }
+    .diet-tab {
+      border: none; background: none;
+      padding: 0.38rem 0.95rem; border-radius: 50px;
+      font-family: 'DM Sans', sans-serif; font-size: 0.8rem; font-weight: 600;
+      cursor: pointer; color: var(--mid); transition: all 0.18s; white-space: nowrap;
+    }
+    .diet-tab.active { background: var(--surface); color: var(--dark); box-shadow: 0 1px 6px rgba(0,0,0,0.1); }
+    .diet-tab[data-diet="veg"].active { color: var(--veg); }
+    .diet-tab[data-diet="nonveg"].active { color: var(--nonveg); }
+    .fdivider { width: 1px; height: 22px; background: var(--border); flex-shrink: 0; }
+    .no-beef-pill {
+      background: #FEF2F2; color: #DC2626; border: 1.5px solid #FCA5A5;
+      border-radius: 50px; padding: 0.3rem 0.85rem;
+      font-size: 0.72rem; font-weight: 700; white-space: nowrap; flex-shrink: 0;
+    }
+    .cat-chips-row { display: flex; gap: 0.45rem; }
+    .cat-chip {
+      flex-shrink: 0; background: var(--bg); color: var(--dark);
+      border: 1.5px solid var(--border); border-radius: 50px;
+      padding: 0.38rem 0.95rem; font-size: 0.8rem; font-weight: 500;
+      cursor: pointer; transition: all 0.18s; white-space: nowrap;
+      font-family: 'DM Sans', sans-serif;
+    }
+    .cat-chip:hover { border-color: var(--flame); color: var(--flame); }
+    .cat-chip.active { background: var(--flame); color: #fff; border-color: var(--flame); box-shadow: 0 2px 10px rgba(255,92,0,0.28); }
+
+    /* ── CONTENT ── */
+    .content-area { padding: 2rem 2rem 4rem; }
+    .meal-section { margin-bottom: 2.5rem; }
+    .section-head { display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 1.1rem; gap: 1rem; }
+    .section-title { font-family: 'Space Grotesk', sans-serif; font-size: 1.3rem; font-weight: 700; color: var(--dark); line-height: 1.2; }
+    .section-sub { font-size: 0.8rem; color: var(--mid); margin-top: 2px; font-style: italic; }
+    .section-count { font-size: 0.8rem; color: var(--mid); white-space: nowrap; padding-top: 4px; font-weight: 500; }
+    .section-divider { height: 1px; background: var(--border); margin: 0.5rem 0 2.5rem; }
+
+    /* ── GRID ── */
+    .meals-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(255px, 1fr)); gap: 1.1rem; }
+
+    /* ── CARD ── */
+    .meal-card {
+      background: var(--surface); border-radius: var(--radius);
+      overflow: hidden; box-shadow: var(--card-shadow);
+      cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;
+      display: flex; flex-direction: column;
+    }
+    .meal-card:hover { transform: translateY(-4px); box-shadow: var(--card-hover); }
+    .card-img-wrap { position: relative; overflow: hidden; height: 175px; }
+    .card-img { width: 100%; height: 100%; object-fit: cover; display: block; transition: transform 0.35s; }
+    .meal-card:hover .card-img { transform: scale(1.05); }
+    .card-gradient { position: absolute; bottom: 0; left: 0; right: 0; height: 55px; background: linear-gradient(transparent, rgba(0,0,0,0.5)); }
+
+    /* veg dot — Zomato style */
+    .veg-dot {
+      position: absolute; top: 9px; left: 9px;
+      width: 17px; height: 17px; border: 2px solid; border-radius: 3px;
+      display: flex; align-items: center; justify-content: center;
+      background: rgba(255,255,255,0.92);
+    }
+    .veg-dot::after { content: ''; width: 7px; height: 7px; border-radius: 50%; }
+    .veg-dot.veg  { border-color: var(--veg); }
+    .veg-dot.veg::after  { background: var(--veg); }
+    .veg-dot.nonveg  { border-color: var(--nonveg); }
+    .veg-dot.nonveg::after  { background: var(--nonveg); }
+
+    .fav-btn {
+      position: absolute; top: 8px; right: 8px;
+      background: rgba(255,255,255,0.9); border: none; border-radius: 50%;
+      width: 31px; height: 31px; display: flex; align-items: center; justify-content: center;
+      cursor: pointer; font-size: 0.85rem; transition: transform 0.2s, background 0.2s;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+    }
+    .fav-btn:hover { transform: scale(1.15); background: #fff; }
+    .fav-btn.active { background: #FFE4E1; }
+    .cuisine-pill {
+      position: absolute; bottom: 8px; left: 9px;
+      background: rgba(0,0,0,0.62); color: #fff;
+      font-size: 0.67rem; font-weight: 600; padding: 2px 8px;
+      border-radius: 50px; letter-spacing: 0.3px; backdrop-filter: blur(4px);
+    }
+    .card-body { padding: 0.85rem 0.95rem 0.95rem; display: flex; flex-direction: column; gap: 0.35rem; flex: 1; }
+    .card-name {
+      font-family: 'Space Grotesk', sans-serif; font-size: 0.95rem; font-weight: 700;
+      color: var(--dark); line-height: 1.3;
+      display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;
+    }
+    .card-cat { font-size: 0.73rem; color: var(--mid); font-weight: 500; }
+    .card-stats { display: flex; align-items: center; gap: 5px; font-size: 0.76rem; color: var(--mid); margin-top: 2px; }
+    .card-rating { color: #F59E0B; font-weight: 700; }
+    .stat-dot { color: var(--border); }
+    .view-btn {
+      margin-top: 0.55rem; padding: 0.55rem 0;
+      background: none; border: 1.5px solid var(--border); border-radius: var(--radius-sm);
+      font-family: 'DM Sans', sans-serif; font-weight: 600; font-size: 0.8rem;
+      color: var(--dark); cursor: pointer; transition: all 0.18s; text-align: center;
+    }
+    .view-btn:hover { background: var(--flame); color: #fff; border-color: var(--flame); }
+
+    /* ── STATE ── */
+    .state-box { grid-column: 1/-1; text-align: center; padding: 4.5rem 1rem; }
+    .spinner { width: 42px; height: 42px; border: 4px solid var(--border); border-top-color: var(--flame); border-radius: 50%; animation: spin 0.8s linear infinite; margin: 0 auto 1rem; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .state-emoji { font-size: 3.2rem; margin-bottom: 0.8rem; }
+    .state-title { font-family: 'Space Grotesk', sans-serif; font-weight: 700; font-size: 1.2rem; margin-bottom: 0.4rem; }
+    .state-sub { color: var(--mid); font-size: 0.86rem; }
+
+    /* ── MODAL ── */
+    .modal-overlay {
+      display: none; position: fixed; inset: 0; z-index: 300;
+      background: rgba(0,0,0,0.65); backdrop-filter: blur(8px);
+      align-items: center; justify-content: center; padding: 1rem;
+    }
+    .modal-overlay.open { display: flex; animation: fadeIn 0.2s; }
+    @keyframes fadeIn { from{opacity:0} to{opacity:1} }
+    .modal {
+      background: var(--surface); border-radius: 20px;
+      max-width: 740px; width: 100%; max-height: 90vh; overflow-y: auto;
+      position: relative; animation: slideUp 0.25s ease;
+    }
+    @keyframes slideUp { from{transform:translateY(22px);opacity:0} to{transform:translateY(0);opacity:1} }
+    .modal-close {
+      position: absolute; top: 13px; right: 13px; z-index: 10;
+      background: rgba(0,0,0,0.5); color: #fff; border: none; border-radius: 50%;
+      width: 35px; height: 35px; font-size: 0.95rem;
+      cursor: pointer; display: flex; align-items: center; justify-content: center;
+      transition: background 0.2s;
+    }
+    .modal-close:hover { background: var(--flame); }
+    .modal-img-wrap { position: relative; }
+    .modal-img-wrap img { width: 100%; height: 275px; object-fit: cover; border-radius: 20px 20px 0 0; display: block; }
+    .modal-img-overlay {
+      position: absolute; bottom: 0; left: 0; right: 0;
+      background: linear-gradient(transparent, rgba(0,0,0,0.8));
+      padding: 2rem 1.4rem 1rem; color: #fff;
+    }
+    .modal-meal-name { font-family: 'Space Grotesk', sans-serif; font-size: 1.5rem; font-weight: 800; line-height: 1.2; }
+    .modal-badges { display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.45rem; }
+    .modal-badge { background: rgba(255,255,255,0.18); border: 1px solid rgba(255,255,255,0.3); border-radius: 50px; padding: 2px 11px; font-size: 0.72rem; font-weight: 500; color: #fff; }
+    .modal-body { padding: 1.4rem; }
+    .modal-sec { font-family: 'Space Grotesk', sans-serif; font-size: 1rem; font-weight: 700; margin: 1.1rem 0 0.7rem; color: var(--dark); display: flex; align-items: center; gap: 7px; }
+    .ings-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(138px, 1fr)); gap: 0.45rem; }
+    .ing-chip { display: flex; align-items: center; gap: 7px; background: var(--bg); border-radius: var(--radius-sm); padding: 0.45rem 0.7rem; font-size: 0.78rem; }
+    .ing-chip img { width: 26px; height: 26px; object-fit: cover; border-radius: 5px; }
+    .ing-name { font-weight: 600; }
+    .ing-measure { color: var(--flame); font-size: 0.71rem; font-weight: 700; }
+    .instructions { line-height: 1.9; color: #444; font-size: 0.88rem; white-space: pre-line; }
+    .modal-actions { display: flex; gap: 0.7rem; flex-wrap: wrap; margin-top: 1.4rem; padding-top: 1.1rem; border-top: 1px solid var(--border); }
+    .btn-yt { display: flex; align-items: center; gap: 7px; background: #FF0000; color: #fff; text-decoration: none; padding: 0.62rem 1.2rem; border-radius: 50px; font-weight: 700; font-size: 0.83rem; transition: opacity 0.2s; }
+    .btn-yt:hover { opacity: 0.85; }
+    .btn-src { display: flex; align-items: center; gap: 7px; background: var(--dark); color: #fff; text-decoration: none; padding: 0.62rem 1.2rem; border-radius: 50px; font-weight: 700; font-size: 0.83rem; transition: opacity 0.2s; }
+    .btn-src:hover { opacity: 0.8; }
+
+    /* ── TOAST ── */
+    .toast {
+      position: fixed; bottom: 2rem; left: 50%;
+      transform: translateX(-50%) translateY(100px);
+      background: var(--dark); color: #fff;
+      padding: 0.7rem 1.4rem; border-radius: 50px;
+      font-size: 0.86rem; font-weight: 500; z-index: 400;
+      transition: transform 0.3s ease; pointer-events: none;
+      white-space: nowrap; box-shadow: 0 4px 20px rgba(0,0,0,0.28);
+    }
+    .toast.show { transform: translateX(-50%) translateY(0); }
+
+    /* ── FOOTER ── */
+    footer {
+      background: var(--dark); color: rgba(255,255,255,0.45);
+      text-align: center; padding: 2.5rem 2rem;
+      font-size: 0.8rem; line-height: 2;
+    }
+    footer .footer-name { font-family: 'Space Grotesk', sans-serif; font-size: 1.1rem; font-weight: 800; color: rgba(255,255,255,0.85); margin-bottom: 0.3rem; }
+    footer .footer-name span { color: var(--flame); }
+    footer em { font-style: italic; color: rgba(255,255,255,0.55); }
+    footer a { color: var(--flame); text-decoration: none; }
+    .modal::-webkit-scrollbar { width: 5px; }
+    .modal::-webkit-scrollbar-track { background: var(--bg); }
+    .modal::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+
+    /* ── RESPONSIVE ── */
+    @media (max-width: 768px) {
+      nav { padding: 0 1rem; gap: 0.75rem; }
+      .nav-search-wrap { display: none; }
+      .no-beef-nav { display: none; }
+      .hero { padding: 2.8rem 1rem 2.5rem; }
+      .filter-bar-inner { padding: 0.7rem 1rem; }
+      .content-area { padding: 1.3rem 1rem 3rem; }
+      .meals-grid { grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); }
+    }
+    @media (max-width: 480px) {
+      .meals-grid { grid-template-columns: 1fr 1fr; gap: 0.7rem; }
+      .card-img-wrap { height: 138px; }
+      .hero-title { font-size: 1.85rem; }
+      .modal-img-wrap img { height: 200px; }
+      .ings-grid { grid-template-columns: repeat(2,1fr); }
+      .mood-chip { font-size: 0.75rem; padding: 0.38rem 0.8rem; }
+    }
+  </style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <a class="nav-logo" href="#">Khana <em>Khaza</em></a>
+  <div class="nav-search-wrap" id="navWrap">
+    <span style="color:var(--mid);font-size:.85rem">🔍</span>
+    <input type="text" id="navInput" placeholder="Search meals…" autocomplete="off"
+      oninput="onInput('nav')" onkeydown="onKey(event,'nav')"/>
+    <button class="nav-search-btn" onclick="doSearch('nav')">Search</button>
+    <div class="suggest-drop" id="navDrop"></div>
+  </div>
+  <div class="nav-actions">
+    <span class="no-beef-nav">🤝 No Beef Zone</span>
+    <button class="nav-random-btn" onclick="loadRandom()">🎲 Surprise Me</button>
+  </div>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <div class="hero-glow"></div>
+  <div class="float-wrap" id="floatWrap"></div>
+  <div class="hero-inner">
+    <div class="hero-pill" id="heroPill">✨ no beef, all vibes</div>
+    <h1 class="hero-title" id="heroTitle">hungry?<br/><em>we got you fr fr</em></h1>
+    <p class="hero-sub" id="heroSub">every dish is a poem — every bite, a verse</p>
+    <div class="hero-search-wrap" id="heroWrap">
+      <div class="hero-search-row">
+        <input type="text" id="heroInput"
+          placeholder="search your vibe… biryani, pasta, sushi 🍜"
+          autocomplete="off"
+          oninput="onInput('hero')" onkeydown="onKey(event,'hero')"/>
+        <button onclick="doSearch('hero')">Search 🔍</button>
+      </div>
+      <div class="suggest-drop" id="heroDrop"></div>
+    </div>
+    <div class="mood-row">
+      <button class="mood-chip" onclick="moodSearch('comfort food')">🛋️ Comfort</button>
+      <button class="mood-chip" onclick="moodSearch('spicy')">🔥 Spicy</button>
+      <button class="mood-chip" onclick="moodSearch('salad')">🌱 Clean</button>
+      <button class="mood-chip" onclick="moodSearch('seafood')">🌊 Coastal</button>
+      <button class="mood-chip" onclick="moodSearch('pasta')">🍝 Carbs</button>
+      <button class="mood-chip" onclick="moodSearch('dessert')">🍰 Sweet Tooth</button>
+    </div>
+  </div>
+</section>
+
+<!-- FILTER BAR -->
+<div class="filter-bar">
+  <div class="filter-bar-inner">
+    <div class="diet-tabs">
+      <button class="diet-tab active" data-diet="all"    onclick="setDiet('all',this)">All</button>
+      <button class="diet-tab"        data-diet="veg"    onclick="setDiet('veg',this)">🌿 Pure Veg</button>
+      <button class="diet-tab"        data-diet="nonveg" onclick="setDiet('nonveg',this)">🔥 Non-Veg</button>
+    </div>
+    <div class="fdivider"></div>
+    <span class="no-beef-pill">🚫 Beef-Free Zone</span>
+    <div class="fdivider"></div>
+    <div class="cat-chips-row" id="catRow">
+      <div class="cat-chip" style="opacity:.45;pointer-events:none">Loading…</div>
+    </div>
+  </div>
+</div>
+
+<!-- CONTENT -->
+<div class="content-area" id="contentArea">
+  <div class="state-box"><div class="spinner"></div><p style="color:var(--mid);font-size:.88rem">fetching the good stuff…</p></div>
+</div>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modalOverlay" onclick="overlayClick(event)">
+  <div class="modal">
+    <button class="modal-close" onclick="closeModal()">✕</button>
+    <div id="modalContent"></div>
+  </div>
+</div>
+
+<!-- TOAST -->
+<div class="toast" id="toast"></div>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-name">Khana <span>Khaza</span> ✨</div>
+  <em>"where every dish tells a story, and every story tastes like home"</em>
+  <div style="margin-top:.5rem">
+    Powered by <a href="https://www.themealdb.com" target="_blank">TheMealDB</a>
+    &nbsp;·&nbsp; Made with 🧡 &nbsp;·&nbsp; © 2026
+  </div>
+</footer>
+
+<script>
+  const BASE = 'https://www.themealdb.com/api/json/v1/1';
+  const VEG_CATS = new Set(['Vegetarian','Vegan','Dessert','Pasta','Side','Starter','Breakfast','Miscellaneous']);
+
+  let favorites = JSON.parse(localStorage.getItem('kk_favs') || '[]');
+  let activeDiet = 'all';
+  let vegMeals = [], nonVegMeals = [];
+
+  // ── INIT ──────────────────────────────────────────────
+  function init() {
+    setGreeting();
+    spawnEmojis();
+    loadCategories();
+    loadDefault();
+  }
+
+  function setGreeting() {
+    const h = new Date().getHours();
+    const sets = h < 11
+      ? ['☀️ breakfast szn', 'rise and <em>dine</em>, bestie', 'mornings taste better with good food']
+      : h < 15
+      ? ['🌞 lunch o\'clock', 'because you <em>deserve</em> this', 'your break, elevated']
+      : h < 19
+      ? ['🍂 hungry already?', 'snack or <em>full meal</em>? yes.', 'afternoon hunger is a whole personality']
+      : h < 23
+      ? ['✨ dinner hits different', 'the night is young,<br/><em>the food is hot</em>', 'dinner time is sacred']
+      : ['🌙 night owl energy', 'midnight munchies?<br/><em>we see you</em>', 'no judgment, only good food'];
+    document.getElementById('heroPill').textContent = sets[0];
+    document.getElementById('heroTitle').innerHTML = sets[1];
+    document.getElementById('heroSub').textContent = sets[2];
+  }
+
+  function spawnEmojis() {
+    const list = ['🍕','🍛','🥗','🍜','🍣','🌮','🍗','🥘','🍱','🧆','🥙','🍲','🍤','🫕','🥞'];
+    const wrap = document.getElementById('floatWrap');
+    list.forEach((em, i) => {
+      const el = document.createElement('span');
+      el.className = 'float-em';
+      el.textContent = em;
+      el.style.cssText = `left:${(5 + i * 6.4) % 94}%;font-size:${1.1 + Math.random() * 1.1}rem;animation-duration:${13 + Math.random() * 16}s;animation-delay:${Math.random() * 14}s`;
+      wrap.appendChild(el);
+    });
+  }
+
+  // ── DEFAULT LOAD ──────────────────────────────────────
+  async function loadDefault() {
+    setLoading('Fetching the good stuff…');
+    try {
+      const [vr, nr] = await Promise.all([
+        fetch(`${BASE}/filter.php?c=Pasta`),
+        fetch(`${BASE}/filter.php?c=Chicken`)
+      ]);
+      const [vd, nd] = await Promise.all([vr.json(), nr.json()]);
+      vegMeals    = (vd.meals || []).slice(0, 12).map(m => ({...m, strCategory:'Pasta',    _veg:true}));
+      nonVegMeals = (nd.meals || []).slice(0, 12).map(m => ({...m, strCategory:'Chicken',  _veg:false}));
+      renderSections();
+    } catch { showError(); }
+  }
+
+  // ── CATEGORIES ────────────────────────────────────────
+  async function loadCategories() {
+    try {
+      const data = await fetch(`${BASE}/categories.php`).then(r => r.json());
+      const row = document.getElementById('catRow');
+      row.innerHTML = '';
+      const emap = {Chicken:'🍗',Dessert:'🍰',Lamb:'🫙',Miscellaneous:'🍲',Pasta:'🍝',Pork:'🥓',Seafood:'🦐',Side:'🥗',Starter:'🥟',Vegan:'🌱',Vegetarian:'🥦',Breakfast:'🍳',Goat:'🐐'};
+      (data.categories || [])
+        .filter(c => c.strCategory !== 'Beef')
+        .forEach(c => {
+          const b = document.createElement('button');
+          b.className = 'cat-chip';
+          b.textContent = (emap[c.strCategory] || '🍴') + ' ' + c.strCategory;
+          b.onclick = () => filterCat(c.strCategory, b);
+          row.appendChild(b);
+        });
+    } catch(e) { console.error(e); }
+  }
+
+  async function filterCat(cat, el) {
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+    el.classList.add('active');
+    clearInputs();
+    setLoading(`Loading ${cat}…`);
+    try {
+      const data = await fetch(`${BASE}/filter.php?c=${encodeURIComponent(cat)}`).then(r => r.json());
+      const isV = VEG_CATS.has(cat);
+      const meals = (data.meals || []).map(m => ({...m, strCategory: cat, _veg: isV}));
+      vegMeals    = isV  ? meals : [];
+      nonVegMeals = !isV ? meals : [];
+      renderSections(`${cat} Recipes`);
+    } catch { showError(); }
+  }
+
+  // ── DIET TOGGLE ────────────────────────────────────────
+  function setDiet(diet, el) {
+    activeDiet = diet;
+    document.querySelectorAll('.diet-tab').forEach(t => t.classList.remove('active'));
+    el.classList.add('active');
+    renderSections();
+  }
+
+  // ── SEARCH ────────────────────────────────────────────
+  async function doSearch(src) {
+    const q = getInput(src).trim();
+    if (!q) return;
+    if (q.toLowerCase() === 'beef') { beefEasterEgg(); return; }
+    hideDrops();
+    document.querySelectorAll('.cat-chip').forEach(c => c.classList.remove('active'));
+    setLoading(`Searching for "${q}"…`);
+    document.getElementById('contentArea').scrollIntoView({ behavior:'smooth', block:'start' });
+    try {
+      const data = await fetch(`${BASE}/search.php?s=${encodeURIComponent(q)}`).then(r => r.json());
+      const meals = (data.meals || []).filter(m => m.strCategory !== 'Beef');
+      vegMeals    = meals.filter(isVeg);
+      nonVegMeals = meals.filter(m => !isVeg(m));
+      renderSections(`"${q}"`);
+    } catch { showError(); }
+  }
+
+  function moodSearch(term) {
+    document.getElementById('heroInput').value = term;
+    doSearch('hero');
+  }
+
+  function beefEasterEgg() {
+    hideDrops();
+    document.getElementById('contentArea').innerHTML = `
+      <div style="text-align:center;padding:5rem 1rem">
+        <div style="font-size:5rem;margin-bottom:1rem">🚫🐄</div>
+        <h2 style="font-family:'Space Grotesk',sans-serif;font-size:1.7rem;font-weight:800;margin-bottom:.5rem">no beef here, bestie 😂</h2>
+        <p style="color:var(--mid);font-size:.95rem;font-style:italic;margin-bottom:1.5rem">"we're a beef-free zone and we're proud of it"</p>
+        <button onclick="loadDefault();clearInputs()" style="background:var(--flame);color:#fff;border:none;padding:.72rem 1.8rem;border-radius:50px;font-family:'DM Sans',sans-serif;font-weight:700;font-size:.88rem;cursor:pointer">Find Something Else 🍽️</button>
+      </div>`;
+  }
+
+  // ── RENDER ────────────────────────────────────────────
+  function renderSections(title) {
+    const veg    = activeDiet !== 'nonveg' ? vegMeals    : [];
+    const nonVeg = activeDiet !== 'veg'    ? nonVegMeals : [];
+
+    if (!veg.length && !nonVeg.length) {
+      document.getElementById('contentArea').innerHTML = `
+        <div style="text-align:center;padding:5rem 1rem">
+          <div style="font-size:3rem;margin-bottom:1rem">🍽️</div>
+          <h3 style="font-family:'Space Grotesk',sans-serif;font-weight:700;font-size:1.2rem;margin-bottom:.4rem">nothing found fr</h3>
+          <p style="color:var(--mid);font-size:.86rem">try a different vibe or filter</p>
+        </div>`;
+      return;
+    }
+
+    let html = '';
+    if (veg.length) {
+      const t = title ? `🌿 veg picks for ${title}` : '🌿 for souls who eat in color';
+      const s = title ? 'plant-based results'        : 'plant-based hits that go crazy';
+      html += section(t, s, veg);
+    }
+    if (veg.length && nonVeg.length) html += '<div class="section-divider"></div>';
+    if (nonVeg.length) {
+      const t = title ? `🔥 non-veg hits for ${title}` : '🔥 when hunger hits feral';
+      const s = title ? 'non-vegetarian results'        : 'for the carnivores in the room';
+      html += section(t, s, nonVeg);
+    }
+    document.getElementById('contentArea').innerHTML = html;
+  }
+
+  function section(title, sub, meals) {
+    return `
+      <section class="meal-section">
+        <div class="section-head">
+          <div>
+            <h2 class="section-title">${title}</h2>
+            <p class="section-sub">${sub}</p>
+          </div>
+          <span class="section-count">${meals.length} meal${meals.length !== 1 ? 's' : ''}</span>
+        </div>
+        <div class="meals-grid">${meals.map(card).join('')}</div>
+      </section>`;
+  }
+
+  function card(meal) {
+    const fav  = favorites.includes(meal.idMeal);
+    const vDot = isVeg(meal) ? 'veg' : 'nonveg';
+    const s    = stats(meal.idMeal);
+    return `
+      <div class="meal-card" onclick="openDetail('${meal.idMeal}')">
+        <div class="card-img-wrap">
+          <img class="card-img" src="${meal.strMealThumb}" alt="${meal.strMeal}" loading="lazy"
+            onerror="this.src='https://placehold.co/400x280?text=🍽️'"/>
+          <div class="card-gradient"></div>
+          <div class="veg-dot ${vDot}"></div>
+          <button class="fav-btn ${fav?'active':''}" onclick="toggleFav(event,'${meal.idMeal}')">${fav?'❤️':'🤍'}</button>
+          ${meal.strArea ? `<span class="cuisine-pill">🌍 ${meal.strArea}</span>` : ''}
+        </div>
+        <div class="card-body">
+          <h3 class="card-name">${meal.strMeal}</h3>
+          ${meal.strCategory ? `<div class="card-cat">🏷️ ${meal.strCategory}</div>` : ''}
+          <div class="card-stats">
+            <span class="card-rating">⭐ ${s.rating}</span>
+            <span class="stat-dot">·</span>
+            <span>${s.time} min</span>
+          </div>
+          <button class="view-btn" onclick="event.stopPropagation();openDetail('${meal.idMeal}')">View Recipe →</button>
+        </div>
+      </div>`;
+  }
+
+  function isVeg(meal) {
+    if (meal._veg !== undefined) return meal._veg;
+    return VEG_CATS.has(meal.strCategory);
+  }
+
+  function stats(id) {
+    const h = String(id).split('').reduce((a,c) => (a*31 + c.charCodeAt(0)) & 0xFFFFFF, 0);
+    return { rating: (3.8 + (h % 12) / 10).toFixed(1), time: 15 + (h % 8) * 5 };
+  }
+
+  function setLoading(msg) {
+    document.getElementById('contentArea').innerHTML =
+      `<div class="state-box"><div class="spinner"></div><p style="color:var(--mid);font-size:.87rem">${msg}</p></div>`;
+  }
+
+  function showError() {
+    document.getElementById('contentArea').innerHTML =
+      `<div class="state-box"><div class="state-emoji">😵</div><div class="state-title">something went sideways</div><p class="state-sub">check your connection and try again</p></div>`;
+  }
+
+  // ── RANDOM ────────────────────────────────────────────
+  async function loadRandom() {
+    try {
+      const data = await fetch(`${BASE}/random.php`).then(r => r.json());
+      if (data.meals?.[0]) showModal(data.meals[0]);
+    } catch { showToast('could not fetch a random meal 😔'); }
+  }
+
+  // ── MODAL ─────────────────────────────────────────────
+  async function openDetail(id) {
+    document.getElementById('modalContent').innerHTML =
+      `<div style="padding:3rem;text-align:center"><div class="spinner"></div><p style="color:var(--mid);font-size:.87rem">loading recipe…</p></div>`;
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+    try {
+      const data = await fetch(`${BASE}/lookup.php?i=${id}`).then(r => r.json());
+      if (data.meals?.[0]) showModal(data.meals[0]);
+    } catch {
+      document.getElementById('modalContent').innerHTML = `<p style="padding:2rem;text-align:center;color:var(--mid)">could not load recipe 😔</p>`;
+    }
+  }
+
+  function showModal(meal) {
+    const ings = [];
+    for (let i = 1; i <= 20; i++) {
+      const n = meal[`strIngredient${i}`], m = meal[`strMeasure${i}`];
+      if (n?.trim()) ings.push({ n: n.trim(), m: (m||'').trim() });
+    }
+    const ingHTML = ings.map(i => `
+      <div class="ing-chip">
+        <img src="https://www.themealdb.com/images/ingredients/${encodeURIComponent(i.n)}-Small.png"
+          alt="${i.n}" onerror="this.style.display='none'"/>
+        <div><div class="ing-name">${i.n}</div>${i.m?`<div class="ing-measure">${i.m}</div>`:''}</div>
+      </div>`).join('');
+    const vLabel = isVeg(meal) ? '🌿 Vegetarian' : '🔥 Non-Veg';
+    const yt  = meal.strYoutube ? `<a class="btn-yt"  href="${meal.strYoutube}" target="_blank">▶ YouTube</a>` : '';
+    const src = meal.strSource  ? `<a class="btn-src" href="${meal.strSource}"  target="_blank">📖 Full Recipe</a>` : '';
+    document.getElementById('modalContent').innerHTML = `
+      <div class="modal-img-wrap">
+        <img src="${meal.strMealThumb}" alt="${meal.strMeal}"/>
+        <div class="modal-img-overlay">
+          <h2 class="modal-meal-name">${meal.strMeal}</h2>
+          <div class="modal-badges">
+            <span class="modal-badge">${vLabel}</span>
+            ${meal.strCategory ? `<span class="modal-badge">🏷️ ${meal.strCategory}</span>` : ''}
+            ${meal.strArea     ? `<span class="modal-badge">🌍 ${meal.strArea}</span>`     : ''}
+          </div>
+        </div>
+      </div>
+      <div class="modal-body">
+        <h3 class="modal-sec">🧂 Ingredients (${ings.length})</h3>
+        <div class="ings-grid">${ingHTML}</div>
+        <h3 class="modal-sec">📋 Instructions</h3>
+        <p class="instructions">${meal.strInstructions || 'No instructions provided.'}</p>
+        <div class="modal-actions">${yt}${src}</div>
+      </div>`;
+    document.getElementById('modalOverlay').classList.add('open');
+    document.body.style.overflow = 'hidden';
+  }
+
+  function closeModal() { document.getElementById('modalOverlay').classList.remove('open'); document.body.style.overflow = ''; }
+  function overlayClick(e) { if (e.target === document.getElementById('modalOverlay')) closeModal(); }
+  document.addEventListener('keydown', e => { if (e.key === 'Escape') closeModal(); });
+
+  // ── FAVORITES ─────────────────────────────────────────
+  function toggleFav(e, id) {
+    e.stopPropagation();
+    const btn = e.currentTarget;
+    if (favorites.includes(id)) {
+      favorites = favorites.filter(f => f !== id);
+      btn.textContent = '🤍'; btn.classList.remove('active');
+      showToast('removed from favourites');
+    } else {
+      favorites.push(id);
+      btn.textContent = '❤️'; btn.classList.add('active');
+      showToast('added to favourites ❤️');
+    }
+    localStorage.setItem('kk_favs', JSON.stringify(favorites));
+  }
+
+  // ── LIVE SUGGESTIONS ─────────────────────────────────
+  let dTimer = null;
+  const hlIdx   = { hero: -1, nav: -1 };
+  const sMeals  = { hero: [],  nav: []  };
+
+  function getInput(src) { return document.getElementById(src === 'hero' ? 'heroInput' : 'navInput').value; }
+  function getDrop(src)  { return document.getElementById(src === 'hero' ? 'heroDrop'  : 'navDrop'); }
+
+  function onInput(src) {
+    const q = getInput(src).trim();
+    clearTimeout(dTimer);
+    hlIdx[src] = -1;
+    if (q.length < 2) { getDrop(src).classList.remove('open'); return; }
+    getDrop(src).innerHTML = `<div class="suggest-msg">Searching…</div>`;
+    getDrop(src).classList.add('open');
+    dTimer = setTimeout(() => fetchSug(q, src), 320);
+  }
+
+  async function fetchSug(q, src) {
+    try {
+      const data = await fetch(`${BASE}/search.php?s=${encodeURIComponent(q)}`).then(r => r.json());
+      sMeals[src] = (data.meals || []).filter(m => m.strCategory !== 'Beef').slice(0, 7);
+      renderDrop(q, src);
+    } catch { getDrop(src).classList.remove('open'); }
+  }
+
+  function renderDrop(q, src) {
+    const drop = getDrop(src);
+    if (!sMeals[src].length) {
+      drop.innerHTML = `<div class="suggest-msg">No meals found for "<strong>${q}</strong>"</div>`;
+      drop.classList.add('open'); return;
+    }
+    drop.innerHTML = sMeals[src].map((m,i) => `
+      <div class="suggest-item" onmousedown="pickSug(${i},'${src}')">
+        <img class="suggest-thumb" src="${m.strMealThumb}/preview" onerror="this.src='${m.strMealThumb}'" alt="${m.strMeal}"/>
+        <div class="suggest-info">
+          <div class="suggest-name">${hlText(m.strMeal, q)}</div>
+          <div class="suggest-meta">${[m.strCategory, m.strArea].filter(Boolean).join(' · ')}</div>
+        </div>
+      </div>`).join('') + `<div class="suggest-footer">↵ Enter to see all results</div>`;
+    drop.classList.add('open');
+  }
+
+  function pickSug(i, src) {
+    const m = sMeals[src][i]; if (!m) return;
+    document.getElementById(src === 'hero' ? 'heroInput' : 'navInput').value = m.strMeal;
+    getDrop(src).classList.remove('open');
+    openDetail(m.idMeal);
+  }
+
+  function onKey(e, src) {
+    const items = getDrop(src).querySelectorAll('.suggest-item');
+    if (e.key === 'ArrowDown') { e.preventDefault(); hlIdx[src] = Math.min(hlIdx[src]+1, items.length-1); applyHL(items, src); }
+    else if (e.key === 'ArrowUp') { e.preventDefault(); hlIdx[src] = Math.max(hlIdx[src]-1, -1); applyHL(items, src); }
+    else if (e.key === 'Enter') { hlIdx[src] >= 0 ? pickSug(hlIdx[src], src) : doSearch(src); }
+    else if (e.key === 'Escape') { getDrop(src).classList.remove('open'); }
+  }
+
+  function applyHL(items, src) {
+    items.forEach((el, i) => el.classList.toggle('hl', i === hlIdx[src]));
+    if (hlIdx[src] >= 0 && sMeals[src][hlIdx[src]])
+      document.getElementById(src === 'hero' ? 'heroInput' : 'navInput').value = sMeals[src][hlIdx[src]].strMeal;
+  }
+
+  function hlText(text, q) {
+    const i = text.toLowerCase().indexOf(q.toLowerCase());
+    if (i < 0) return text;
+    return text.slice(0,i) +
+      `<mark style="background:rgba(255,92,0,.14);color:var(--flame);border-radius:2px;padding:0 2px">${text.slice(i, i+q.length)}</mark>` +
+      text.slice(i+q.length);
+  }
+
+  function hideDrops() { document.querySelectorAll('.suggest-drop').forEach(d => d.classList.remove('open')); }
+  function clearInputs() { document.getElementById('heroInput').value = ''; document.getElementById('navInput').value = ''; hideDrops(); }
+
+  document.addEventListener('click', e => {
+    if (!document.getElementById('heroWrap').contains(e.target)) getDrop('hero').classList.remove('open');
+    if (!document.getElementById('navWrap').contains(e.target))  getDrop('nav').classList.remove('open');
+  });
+
+  // ── TOAST ─────────────────────────────────────────────
+  let tTimer;
+  function showToast(msg) {
+    const t = document.getElementById('toast');
+    t.textContent = msg; t.classList.add('show');
+    clearTimeout(tTimer);
+    tTimer = setTimeout(() => t.classList.remove('show'), 2500);
+  }
+
+  init();
+</script>
+</body>
+</html>
